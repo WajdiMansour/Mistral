@@ -1,10 +1,30 @@
 <script>
   import { updateCard } from "../services/card.service";
   import Card from "./Card.svelte";
+  import Modal from "./Modal.svelte";
   import { dndzone } from "svelte-dnd-action";
   import { Plus, Trash2, Pen } from "@lucide/svelte";
+  import { deleteList, updateList } from "../services/list.service";
 
-  let { list, lists } = $props();
+  let { list, lists = $bindable() } = $props();
+
+  let isTitleEditable = $state(false);
+
+  const handleDeleteList = () => {
+    lists = lists.filter((l) => l.id !== list.id); // Remove the deleted list from the local state
+
+    deleteList(list.id);
+  };
+
+  const handleTitleChange = (e) => {
+    const value = e.target.value;
+
+    list.title = value; // Update the list title in the local state
+
+    updateList({ ...list, title: value });
+
+    isTitleEditable = false;
+  };
 
   const handleConsider = (e) => {
     list.cards = e.detail.items; // Update the lists with the new order
@@ -48,15 +68,42 @@
 <div class="bg-gray-100 shadow-md rounded-lg p-4 border border-2">
   <div class="flex justify-between items-center">
     <div>
-      <h2>{list.title}</h2>
+      {#if isTitleEditable}
+        <input
+          type="text"
+          value={list.title}
+          onchange={handleTitleChange}
+          class="border border-gray-300 rounded px-2 py-1"
+        />
+      {:else}
+        <h2>
+          {list.title}
+        </h2>
+      {/if}
     </div>
     <div class="flex gap-2">
-      <button class="bg-yellow-500 text-white px-2 py-1 rounded">
+      <button
+        onclick={() => (isTitleEditable = !isTitleEditable)}
+        class="bg-yellow-500 text-white px-2 py-1 rounded"
+      >
         <Pen />
       </button>
-      <button class="bg-red-500 text-white px-2 py-1 rounded">
+      <button
+        onclick={() => {
+          const modal = document.getElementById(
+            `modal-confirm-delete-list-${list.id}`
+          );
+          modal.showModal();
+        }}
+        class="bg-red-500 text-white px-2 py-1 rounded"
+      >
         <Trash2 />
       </button>
+      <Modal
+        modalId={`confirm-delete-list-${list.id}`}
+        msg="Confirmez que vous souhaitez supprimer cette liste"
+        handleConfirm={handleDeleteList}
+      />
       <button class="flex bg-blue-500 text-white px-2 py-1 rounded">
         <Plus /> Add Card
       </button>
