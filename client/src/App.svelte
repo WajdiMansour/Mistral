@@ -11,7 +11,7 @@
     getLists().then((fetchedLists) => {
       const promises = fetchedLists.map((list) =>
         getCards(list.id).then((cards) => {
-          list.cards = cards;
+          list.cards = cards.sort((a, b) => a.position - b.position); // Trier les cartes par la propriété position
           return list;
         })
       );
@@ -19,7 +19,6 @@
       Promise.all(promises).then((completedLists) => {
         // Trier les listes par la propriété position
         lists = completedLists.sort((a, b) => a.position - b.position);
-        console.log(lists);
       });
     });
   });
@@ -30,9 +29,6 @@
 <section class="container mx-auto">
   <div class="flex justify-between mt-4">
     <button class="bg-blue-500 text-white px-4 py-2 rounded">Add List</button>
-    <button class="bg-green-500 text-white px-4 py-2 rounded"
-      >Save Changes</button
-    >
   </div>
   <div
     use:dndzone={{ items: lists, type: "list" }}
@@ -51,7 +47,7 @@
     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"
   >
     {#each lists as list (list.id)}
-      <List {list} />
+      <List {lists} {list} />
     {/each}
   </div>
 </section>

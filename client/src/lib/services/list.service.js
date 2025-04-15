@@ -9,7 +9,6 @@ export const createList = async (list) => {
 };
 
 export const updateList = async (list) => {
-  console.log("hello");
   return await api(`/lists/${list.id}`, "PATCH", {
     title: list.title,
     position: list.position,
