@@ -8,22 +8,23 @@
 
   let { list, lists = $bindable() } = $props();
 
-  let isTitleEditable = $state(false);
-
   const handleDeleteList = () => {
     lists = lists.filter((l) => l.id !== list.id); // Remove the deleted list from the local state
 
     deleteList(list.id);
   };
 
-  const handleTitleChange = (e) => {
-    const value = e.target.value;
+  const editList = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const text = formData.get("text");
 
-    list.title = value; // Update the list title in the local state
+    updateList({ id: list.id, title: text });
 
-    updateList({ ...list, title: value });
+    list.title = text; // Update the list title in the local state
 
-    isTitleEditable = false;
+    const modal = document.getElementById(`modal-edit-list-${list.id}`);
+    modal.close(); // Close the modal after adding the list
   };
 
   const handleConsider = (e) => {
@@ -68,26 +69,28 @@
 <div class="bg-gray-100 shadow-md rounded-lg p-4 border border-2">
   <div class="flex justify-between items-center">
     <div>
-      {#if isTitleEditable}
-        <input
-          type="text"
-          value={list.title}
-          onchange={handleTitleChange}
-          class="border border-gray-300 rounded px-2 py-1"
-        />
-      {:else}
-        <h2>
-          {list.title}
-        </h2>
-      {/if}
+      <h2>
+        {list.title}
+      </h2>
     </div>
     <div class="flex gap-2">
       <button
-        onclick={() => (isTitleEditable = !isTitleEditable)}
+        onclick={() => {
+          const modal = document.getElementById(`modal-edit-list-${list.id}`);
+          modal.showModal();
+        }}
         class="bg-yellow-500 text-white px-2 py-1 rounded"
       >
         <Pen />
       </button>
+      <Modal
+        modalId={`edit-list-${list.id}`}
+        msg=""
+        handleConfirm={editList}
+        type="update"
+        entity="liste"
+        content={{ text: list.title }}
+      />
       <button
         onclick={() => {
           const modal = document.getElementById(
