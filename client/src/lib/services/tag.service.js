@@ -9,7 +9,7 @@ export const createTag = async (tag) => {
 };
 
 export const updateTag = async (tag) => {
-  return await api(`/tags/${tag.id}`, "PUT", tag);
+  return await api(`/tags/${tag.id}`, "PATCH", tag);
 };
 
 export const deleteTag = async (tagId) => {

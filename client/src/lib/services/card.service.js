@@ -9,7 +9,7 @@ export const createCard = async (card) => {
 };
 
 export const updateCard = async (card) => {
-  return await api(`/cards/${card.id}`, "PUT", card);
+  return await api(`/cards/${card.id}`, "PATCH", card);
 };
 
 export const deleteCard = async (cardId) => {
