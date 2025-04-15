@@ -22,6 +22,20 @@
       });
     });
   });
+
+  const handleConsider = (e) => {
+    lists = e.detail.items;
+  };
+
+  const handleDrop = (e) => {
+    lists = e.detail.items;
+
+    lists.forEach((list) => {
+      list.position = lists.indexOf(list) + 1; // Update the position based on the new order
+
+      updateList(list);
+    });
+  };
 </script>
 
 <h1>O'kanban</h1>
@@ -32,18 +46,8 @@
   </div>
   <div
     use:dndzone={{ items: lists, type: "list" }}
-    onconsider={(e) => {
-      lists = e.detail.items;
-    }}
-    onfinalize={(e) => {
-      lists = e.detail.items;
-
-      lists.forEach((list) => {
-        list.position = lists.indexOf(list) + 1; // Update the position based on the new order
-
-        updateList(list);
-      });
-    }}
+    onconsider={handleConsider}
+    onfinalize={handleDrop}
     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"
   >
     {#each lists as list (list.id)}
