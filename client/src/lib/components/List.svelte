@@ -8,6 +8,8 @@
 
   let { list, lists = $bindable() } = $props();
 
+  let hovered = $state(false);
+
   const handleDeleteList = () => {
     lists = lists.filter((l) => l.id !== list.id); // Remove the deleted list from the local state
 
@@ -87,14 +89,29 @@
   };
 </script>
 
-<div class="bg-gray-100 shadow-md rounded-lg p-4 border border-2">
+<div
+  onmouseover={() => {
+    hovered = true;
+  }}
+  onfocus={() => {
+    hovered = true;
+  }}
+  onblur={() => {
+    hovered = false;
+  }}
+  onmouseout={() => {
+    hovered = false;
+  }}
+  role="list"
+  class="bg-gray-100 shadow-md rounded-lg p-4 border border-2"
+>
   <div class="flex justify-between items-center">
     <div>
       <h2>
         {list.title}
       </h2>
     </div>
-    <div class="flex gap-2">
+    <div class={`flex gap-2 ${hovered ? "opacity-100" : "opacity-0"}`}>
       <button
         onclick={() => {
           const modal = document.getElementById(`modal-edit-list-${list.id}`);
@@ -104,14 +121,6 @@
       >
         <Pen />
       </button>
-      <Modal
-        modalId={`edit-list-${list.id}`}
-        msg=""
-        handleConfirm={editList}
-        type="update"
-        entity="liste"
-        content={{ text: list.title }}
-      />
       <button
         onclick={() => {
           const modal = document.getElementById(
@@ -123,11 +132,6 @@
       >
         <Trash2 />
       </button>
-      <Modal
-        modalId={`confirm-delete-list-${list.id}`}
-        msg="Confirmez que vous souhaitez supprimer cette liste"
-        handleConfirm={handleDeleteList}
-      />
       <button
         onclick={() => {
           const modal = document.getElementById(`modal-add-card-${list.id}`);
@@ -137,16 +141,29 @@
       >
         <Plus /> Add Card
       </button>
-      <Modal
-        modalId={`add-card-${list.id}`}
-        msg=""
-        handleConfirm={addCard}
-        type="add"
-        entity="carte"
-        content={{}}
-      />
     </div>
   </div>
+  <Modal
+    modalId={`edit-list-${list.id}`}
+    msg=""
+    handleConfirm={editList}
+    type="update"
+    entity="liste"
+    content={{ text: list.title }}
+  />
+  <Modal
+    modalId={`confirm-delete-list-${list.id}`}
+    msg="Confirmez que vous souhaitez supprimer cette liste"
+    handleConfirm={handleDeleteList}
+  />
+  <Modal
+    modalId={`add-card-${list.id}`}
+    msg=""
+    handleConfirm={addCard}
+    type="add"
+    entity="carte"
+    content={{}}
+  />
   <div
     use:dndzone={{ items: list.cards, type: "card" }}
     onconsider={handleConsider}

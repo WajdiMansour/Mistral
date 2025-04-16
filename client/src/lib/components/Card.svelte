@@ -2,8 +2,11 @@
   import { Trash2, Pen } from "@lucide/svelte";
   import Modal from "./Modal.svelte";
   import { deleteCard, updateCard } from "../services/card.service";
+  import Markdown from "svelte-exmarkdown";
 
   let { card, list } = $props();
+
+  let hovered = $state(false);
 
   const editCard = (e) => {
     e.preventDefault();
@@ -26,12 +29,25 @@
 </script>
 
 <div
+  onmouseover={() => {
+    hovered = true;
+  }}
+  onfocus={() => {
+    hovered = true;
+  }}
+  onblur={() => {
+    hovered = false;
+  }}
+  onmouseout={() => {
+    hovered = false;
+  }}
+  role="list"
   class="bg-white shadow-md rounded-lg p-4 flex justify-between items-center"
 >
   <div>
-    <p class="text-gray-700">{card.content}</p>
+    <Markdown md={card.content} />
   </div>
-  <div>
+  <div class={`flex gap-2 ${hovered ? "opacity-100" : "opacity-0"}`}>
     <button
       onclick={() => {
         const modal = document.getElementById(`modal-edit-card-${card.id}`);
