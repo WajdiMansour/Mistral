@@ -1,22 +1,69 @@
 <script>
   import { Trash2, Pen } from "@lucide/svelte";
+  import Modal from "./Modal.svelte";
+  import { deleteCard, updateCard } from "../services/card.service";
 
-  let { card } = $props();
+  let { card, list } = $props();
+
+  const editCard = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const text = formData.get("text");
+
+    updateCard({ id: card.id, content: text });
+
+    card.content = text; // Update the card content in the local state
+
+    const modal = document.getElementById(`modal-edit-card-${card.id}`);
+    modal.close(); // Close the modal after adding the card
+  };
+
+  const handleDeleteCard = () => {
+    list.cards = list.cards.filter((c) => c.id !== card.id); // Remove the deleted card from the local state
+
+    deleteCard(card.id); // Call the deleteCard function to remove it from the server
+  };
 </script>
 
 <div
-  class="bg-white shadow-md rounded-lg p-4 border border-2 flex justify-between items-center"
-  style="border-color: {card.color}"
+  class="bg-white shadow-md rounded-lg p-4 flex justify-between items-center"
 >
   <div>
     <p class="text-gray-700">{card.content}</p>
   </div>
   <div>
-    <button class="bg-yellow-500 text-white px-2 py-1 rounded">
+    <button
+      onclick={() => {
+        const modal = document.getElementById(`modal-edit-card-${card.id}`);
+        modal.showModal();
+      }}
+      class="bg-yellow-500 text-white px-2 py-1 rounded"
+    >
       <Pen />
     </button>
-    <button class="bg-red-500 text-white px-2 py-1 rounded">
+    <Modal
+      modalId={`edit-card-${card.id}`}
+      msg=""
+      handleConfirm={editCard}
+      type="update"
+      entity="carte"
+      content={{ text: card.content }}
+    />
+    <button
+      onclick={() => {
+        const modal = document.getElementById(
+          `modal-confirm-delete-card-${card.id}`
+        );
+        modal.showModal();
+      }}
+      class="bg-red-500 text-white px-2 py-1 rounded"
+    >
       <Trash2 />
     </button>
+    <Modal
+      modalId={`confirm-delete-card-${card.id}`}
+      msg="Confirmez que vous souhaitez supprimer cette carte"
+      handleConfirm={handleDeleteCard}
+    />
   </div>
 </div>

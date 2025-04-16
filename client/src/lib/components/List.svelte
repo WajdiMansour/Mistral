@@ -1,5 +1,5 @@
 <script>
-  import { updateCard } from "../services/card.service";
+  import { createCard, updateCard } from "../services/card.service";
   import Card from "./Card.svelte";
   import Modal from "./Modal.svelte";
   import { dndzone } from "svelte-dnd-action";
@@ -64,6 +64,27 @@
       });
     }
   };
+
+  const addCard = async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const text = formData.get("text");
+
+    const card = await createCard({
+      content: text,
+      position: list.cards.length + 1,
+      list_id: list.id,
+    });
+
+    list.cards.push({
+      id: card.id, // Temporary ID, should be replaced with the actual ID from the server
+      content: text,
+      position: lists.length + 1, // Position based on the current length of the cards array
+    });
+
+    const modal = document.getElementById(`modal-add-card-${list.id}`);
+    modal.close(); // Close the modal after adding the list
+  };
 </script>
 
 <div class="bg-gray-100 shadow-md rounded-lg p-4 border border-2">
@@ -107,9 +128,23 @@
         msg="Confirmez que vous souhaitez supprimer cette liste"
         handleConfirm={handleDeleteList}
       />
-      <button class="flex bg-blue-500 text-white px-2 py-1 rounded">
+      <button
+        onclick={() => {
+          const modal = document.getElementById(`modal-add-card-${list.id}`);
+          modal.showModal();
+        }}
+        class="flex bg-blue-500 text-white px-2 py-1 rounded"
+      >
         <Plus /> Add Card
       </button>
+      <Modal
+        modalId={`add-card-${list.id}`}
+        msg=""
+        handleConfirm={addCard}
+        type="add"
+        entity="carte"
+        content={{}}
+      />
     </div>
   </div>
   <div
@@ -119,7 +154,7 @@
     class="flex flex-col gap-2 mt-2 min-h-[50px]"
   >
     {#each list.cards as card (card.id)}
-      <Card {card} />
+      <Card {list} {card} />
     {/each}
   </div>
 </div>

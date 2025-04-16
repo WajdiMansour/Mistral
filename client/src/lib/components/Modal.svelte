@@ -15,34 +15,80 @@
       {/if}
     </h3>
     <p class="py-4">{msg}</p>
-    <div class="modal-action">
+    <div class="modal-action justify-center">
       {#if type === "add"}
-        <form onsubmit={handleConfirm}>
-          <input
-            type="text"
-            name="text"
-            placeholder={`Nom de la ${entity}`}
-            required
-          />
-          <button>Ajouter</button>
-        </form>
-        <form method="dialog">
-          <button>Annuler</button>
-        </form>
+        <div class="flex flex-col gap-2">
+          <form onsubmit={handleConfirm}>
+            {#if entity === "list"}
+              <input
+                type="text"
+                name="text"
+                class="input mb-4"
+                placeholder={entity === "liste"
+                  ? `Nom de la liste`
+                  : `Contenu de la carte`}
+                required
+              />
+            {:else}
+              <textarea class="textarea" name="text"></textarea>
+            {/if}
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Ajouter</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
       {:else if type === "update"}
-        <form onsubmit={handleConfirm}>
-          <input type="text" name="text" value={content.text} required />
-          <button>Modifier</button>
-        </form>
-        <form method="dialog">
-          <button>Annuler</button>
-        </form>
+        <div class="flex flex-col gap-2">
+          <form onsubmit={handleConfirm}>
+            {#if entity === "list"}
+              <input
+                type="text"
+                name="text"
+                value={content.text}
+                class="input mb-4"
+                required
+              />
+            {:else}
+              <textarea class="textarea" name="text">{content.text}</textarea>
+            {/if}
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Modifier</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
       {:else}
-        <form method="dialog">
-          <button onclick={handleConfirm}>Oui</button>
-          <!-- if there is a button in form, it will close the modal -->
-          <button class="btn">Annuler</button>
-        </form>
+        <div class="flex flex-col gap-2">
+          <form method="dialog">
+            <div class="flex justify-center gap-2">
+              <button
+                class="bg-blue-500 text-white px-2 py-1 rounded"
+                onclick={handleConfirm}>Oui</button
+              >
+              <!-- if there is a button in form, it will close the modal -->
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
       {/if}
     </div>
   </div>

@@ -9,6 +9,7 @@
   import List from "./lib/components/List.svelte";
   import { dndzone } from "svelte-dnd-action";
   import Modal from "./lib/components/Modal.svelte";
+  import logo from "./assets/logo.png";
 
   let lists = $state([]);
 
@@ -28,15 +29,15 @@
     });
   });
 
-  const addList = (e) => {
+  const addList = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     const text = formData.get("text");
 
-    createList({ title: text, position: lists.length + 1 });
+    const list = await createList({ title: text, position: lists.length + 1 });
 
     lists.push({
-      id: Date.now(), // Temporary ID, should be replaced with the actual ID from the server
+      id: list.id, // Temporary ID, should be replaced with the actual ID from the server
       title: text,
       position: lists.length + 1, // Position based on the current length of the lists array
       cards: [],
@@ -61,7 +62,9 @@
   };
 </script>
 
-<h1>O'kanban</h1>
+<section class="container mx-auto">
+  <img src={logo} alt="Logo" class="mt-4 w-75" />
+</section>
 
 <section class="container mx-auto">
   <div class="flex justify-between mt-4">
