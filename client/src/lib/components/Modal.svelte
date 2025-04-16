@@ -19,7 +19,7 @@
       {#if type === "add"}
         <div class="flex flex-col gap-2">
           <form onsubmit={handleConfirm}>
-            {#if entity === "list"}
+            {#if entity === "liste"}
               <input
                 type="text"
                 name="text"
@@ -49,7 +49,7 @@
       {:else if type === "update"}
         <div class="flex flex-col gap-2">
           <form onsubmit={handleConfirm}>
-            {#if entity === "list"}
+            {#if entity === "liste"}
               <input
                 type="text"
                 name="text"

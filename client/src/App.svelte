@@ -43,6 +43,8 @@
       cards: [],
     });
 
+    e.target.reset();
+
     const modal = document.getElementById(`modal-add-list`);
     modal.close(); // Close the modal after adding the list
   };
@@ -66,7 +68,7 @@
   <img src={logo} alt="Logo" class="mt-4 w-75" />
 </section>
 
-<section class="container mx-auto">
+<section class="container mx-auto pr-8">
   <div class="flex justify-between mt-4">
     <button
       onclick={() => {
@@ -88,7 +90,7 @@
     use:dndzone={{ items: lists, type: "list" }}
     onconsider={handleConsider}
     onfinalize={handleDrop}
-    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"
+    class="flex gap-4 mt-4"
   >
     {#each lists as list, i (list.id)}
       <List bind:lists {list} />

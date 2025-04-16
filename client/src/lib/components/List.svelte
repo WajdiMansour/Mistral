@@ -25,6 +25,8 @@
 
     list.title = text; // Update the list title in the local state
 
+    e.target.reset();
+
     const modal = document.getElementById(`modal-edit-list-${list.id}`);
     modal.close(); // Close the modal after adding the list
   };
@@ -84,6 +86,8 @@
       position: lists.length + 1, // Position based on the current length of the cards array
     });
 
+    e.target.reset();
+
     const modal = document.getElementById(`modal-add-card-${list.id}`);
     modal.close(); // Close the modal after adding the list
   };
@@ -103,7 +107,7 @@
     hovered = false;
   }}
   role="list"
-  class="bg-gray-100 shadow-md rounded-lg p-4 border border-2"
+  class="bg-gray-100 shadow-md rounded-lg p-4 border border-2 min-w-[500px]"
 >
   <div class="flex justify-between items-center">
     <div>
