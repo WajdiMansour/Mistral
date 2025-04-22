@@ -1,35 +1,18 @@
 <script>
   import { createCard, updateCard } from "../services/card.service";
   import Card from "./Card.svelte";
-  import Modal from "./Modal.svelte";
   import { dndzone } from "svelte-dnd-action";
   import { Plus, Trash2, Pen } from "@lucide/svelte";
+  import { form } from "../store/form.svelte";
   import { deleteList, updateList } from "../services/list.service";
+  import ModalForm from "./modals/ModalForm.svelte";
+  import ModalConfirm from "./modals/ModalConfirm.svelte";
+  import { openModal } from "../utils/modal";
+  import { authStore } from "../store/auth.svelte";
 
-  let { list, lists = $bindable() } = $props();
+  let { lists = $bindable(), list } = $props();
 
   let hovered = $state(false);
-
-  const handleDeleteList = () => {
-    lists = lists.filter((l) => l.id !== list.id); // Remove the deleted list from the local state
-
-    deleteList(list.id);
-  };
-
-  const editList = (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const text = formData.get("text");
-
-    updateList({ id: list.id, title: text });
-
-    list.title = text; // Update the list title in the local state
-
-    e.target.reset();
-
-    const modal = document.getElementById(`modal-edit-list-${list.id}`);
-    modal.close(); // Close the modal after adding the list
-  };
 
   const handleConsider = (e) => {
     list.cards = e.detail.items; // Update the lists with the new order
@@ -69,27 +52,59 @@
     }
   };
 
-  const addCard = async (e) => {
+  const editList = async (e) => {
     e.preventDefault();
+
     const formData = new FormData(e.target);
     const text = formData.get("text");
 
-    const card = await createCard({
-      content: text,
-      position: list.cards.length + 1,
-      list_id: list.id,
-    });
+    try {
+      const updatedList = await updateList({ id: list.id, title: text });
 
-    list.cards.push({
-      id: card.id, // Temporary ID, should be replaced with the actual ID from the server
-      content: text,
-      position: lists.length + 1, // Position based on the current length of the cards array
-    });
+      list.title = updatedList.title; // Update the list title in the local state
 
-    e.target.reset();
+      e.target.reset();
 
-    const modal = document.getElementById(`modal-add-card-${list.id}`);
-    modal.close(); // Close the modal after adding the list
+      const modal = document.getElementById(`edit-list-${list.id}`);
+      modal.close(); // Close the modal after adding the list
+    } catch (e) {
+      form.error =
+        "Une erreur s'est produite lors de la mise à jour de la liste.";
+    }
+  };
+
+  const removeList = () => {
+    try {
+      deleteList(list.id);
+      lists = lists.filter((l) => l.id !== list.id); // Remove the deleted list from the local state
+    } catch (e) {
+      form.error =
+        "Une erreur s'est produite lors de la suppression de la liste.";
+    }
+  };
+
+  const addCard = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const text = formData.get("text");
+
+    try {
+      const card = await createCard({
+        content: text,
+        position: list.cards.length + 1,
+        list_id: list.id,
+      });
+
+      list.cards.push(card);
+
+      e.target.reset();
+
+      const modal = document.getElementById(`add-card-${list.id}`);
+      modal.close(); // Close the modal after adding the list
+    } catch (e) {
+      form.error = "Une erreur s'est produite lors de la création de la carte.";
+    }
   };
 </script>
 
@@ -109,65 +124,94 @@
   role="list"
   class="bg-gray-100 shadow-md rounded-lg p-4 border border-2 min-w-[500px]"
 >
-  <div class="flex justify-between items-center">
+  <div class="flex justify-between items-center relative pb-2">
     <div>
       <h2>
         {list.title}
       </h2>
     </div>
-    <div class={`flex gap-2 ${hovered ? "opacity-100" : "opacity-0"}`}>
-      <button
-        onclick={() => {
-          const modal = document.getElementById(`modal-edit-list-${list.id}`);
-          modal.showModal();
-        }}
-        class="bg-yellow-500 text-white px-2 py-1 rounded"
+    {#if authStore.user.role.name === "admin"}
+      <div
+        class={`flex gap-2 absolute right-0 items-center h-ful ${hovered ? "opacity-100" : "opacity-0"}`}
       >
-        <Pen />
-      </button>
-      <button
-        onclick={() => {
-          const modal = document.getElementById(
-            `modal-confirm-delete-list-${list.id}`
-          );
-          modal.showModal();
-        }}
-        class="bg-red-500 text-white px-2 py-1 rounded"
+        <button
+          onclick={() => openModal(`edit-list-${list.id}`)}
+          class="bg-yellow-500 text-white px-2 py-1 rounded"
+        >
+          <Pen />
+        </button>
+        <button
+          onclick={() => openModal(`confirm-delete-list-${list.id}`)}
+          class="bg-red-500 text-white px-2 py-1 rounded"
+        >
+          <Trash2 />
+        </button>
+        <button
+          onclick={() => openModal(`add-card-${list.id}`)}
+          class="flex bg-blue-500 text-white px-2 py-1 rounded"
+        >
+          <Plus /> Add Card
+        </button>
+      </div>
+      <ModalForm
+        title="Modifier la liste"
+        modalId={`edit-list-${list.id}`}
+        msg=""
       >
-        <Trash2 />
-      </button>
-      <button
-        onclick={() => {
-          const modal = document.getElementById(`modal-add-card-${list.id}`);
-          modal.showModal();
-        }}
-        class="flex bg-blue-500 text-white px-2 py-1 rounded"
+        <div class="flex flex-col gap-2">
+          <form onsubmit={editList}>
+            <input
+              type="text"
+              name="text"
+              value={list.title}
+              class="input mb-4"
+              required
+            />
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Modifier</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
+      </ModalForm>
+      <ModalConfirm
+        modalId={`confirm-delete-list-${list.id}`}
+        msg="Confirmez que vous souhaitez supprimer cette liste"
+        handleConfirm={removeList}
+      />
+      <ModalForm
+        title="Ajouter une carte"
+        modalId={`add-card-${list.id}`}
+        msg=""
       >
-        <Plus /> Add Card
-      </button>
-    </div>
+        <div class="flex flex-col gap-2">
+          <form onsubmit={addCard}>
+            <textarea class="textarea" name="text"></textarea>
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Ajouter</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
+      </ModalForm>
+    {/if}
   </div>
-  <Modal
-    modalId={`edit-list-${list.id}`}
-    msg=""
-    handleConfirm={editList}
-    type="update"
-    entity="liste"
-    content={{ text: list.title }}
-  />
-  <Modal
-    modalId={`confirm-delete-list-${list.id}`}
-    msg="Confirmez que vous souhaitez supprimer cette liste"
-    handleConfirm={handleDeleteList}
-  />
-  <Modal
-    modalId={`add-card-${list.id}`}
-    msg=""
-    handleConfirm={addCard}
-    type="add"
-    entity="carte"
-    content={{}}
-  />
   <div
     use:dndzone={{ items: list.cards, type: "card" }}
     onconsider={handleConsider}
