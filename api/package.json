@@ -14,14 +14,18 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "dotenv": "^16.4.7",
-    "express": "^5.1.0",
+    "argon2": "^0.44.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-xss-sanitizer": "^2.0.1",
     "http-status-codes": "^2.3.0",
-    "joi": "^17.13.3",
-    "pg": "^8.14.1",
+    "joi": "^18.0.2",
+    "pg": "^8.16.3",
     "sequelize": "^6.37.7"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.11"
   }
 }

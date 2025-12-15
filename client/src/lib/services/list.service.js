@@ -1,7 +1,11 @@
-export const getLists = async () => {};
+import api from '../api'
 
-export const createList = async (list) => {};
+export const getLists = async () => api('/lists');
 
-export const updateList = async (list) => {};
+export const createList = async (list) => api('/lists', "POST", list);
 
-export const deleteList = async (listId) => {};
+export const updateList = async (list) => api(`/lists/${list.id}`, "PATCH", {
+    title: list.title, position: list.position
+});
+
+export const deleteList = async (listId) => api(`/lists/${listId}`, "DELETE");
