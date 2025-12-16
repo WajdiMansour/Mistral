@@ -3,6 +3,7 @@ import { User } from '../models/user.model.js'
 import argon2 from "argon2";
 import bcrypt from "bcrypt"
 import { BaseController } from './base.controller.js';
+import jwt from "jsonwebtoken";
 
 class AuthController extends BaseController {
     constructor() {
@@ -46,6 +47,40 @@ class AuthController extends BaseController {
 
             res.status(StatusCodes.CREATED).json(user)
         } catch {
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                error: "Internal server error"
+            })
+        }
+    }
+
+    async login(req, res) {
+        const { username, password } = req.body;
+
+        try {
+            const user = await User.findOne({ where: { username } });
+            if (!user) {
+                return res.status(StatusCodes.NOT_FOUND).json({
+                    error: "User not found."
+                });
+            }
+
+            const match = await argon2.verify(user.password, password);
+
+            if (!match) {
+                return res.status(StatusCodes.UNAUTHORIZED).json({
+                    error: "Invalid username or password"
+                })
+            }
+
+            // Si le mot de passe en clair et le mot de passe hashé matchent grâce à la méthode verify d'argon2
+            // Je crée un json web token, qui me permettra de stocker l'utilisateur connecté dans une chaine de caractère chiffré
+            const token = jwt.sign({ user_id: user.id }, process.env.JWT_SECRET, {
+                expiresIn: "1h"
+            })
+
+            res.status(StatusCodes.OK).json({ token })
+
+        } catch (error) {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
                 error: "Internal server error"
             })

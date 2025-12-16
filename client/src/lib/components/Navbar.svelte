@@ -17,7 +17,7 @@
     const password = formData.get("password");
 
     try {
-      const { token, user } = await loginUser({ username, password });
+      const { token } = await loginUser({ username, password });
 
       // setAuth(user, token);
 
@@ -56,19 +56,19 @@
   </div>
   <div class="flex-none">
     <ul class="menu menu-horizontal px-1">
-      <!-- {#if !isAuthenticated()} -->
-      <li>
-        <button onclick={() => openModal(`register`)}>Inscription</button>
-      </li>
-      <li>
-        <button onclick={() => openModal(`login`)}>Connexion</button>
-      </li>
-      <!-- {:else}
+      {#if !isAuthenticated()}
         <li>
-          Hello, {authStore.user.username || "undefined"} !
+          <button onclick={() => openModal(`register`)}>Inscription</button>
+        </li>
+        <li>
+          <button onclick={() => openModal(`login`)}>Connexion</button>
+        </li>
+      {:else}
+        <li>
+          Hello, {authStore.user || "undefined"} !
           <button onclick={clearAuth}>Déconnexion</button>
         </li>
-      {/if} -->
+      {/if}
     </ul>
   </div>
 </div>

@@ -7,6 +7,7 @@ import listRoutes from "./routes/list.routes.js";
 import cardRoutes from "./routes/card.routes.js";
 import tagRoutes from "./routes/tag.routes.js";
 import authRoutes from './routes/auth.routes.js';
+import { authenticate } from "./middlewares/auth.middleware.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -31,10 +32,13 @@ app.use(express.json());
 // Par exemple, <script> sera remplacé par &lt;script&gt;
 app.use(xss());
 
+app.use('/auth', authRoutes);
+
+app.use(authenticate);
+
 app.use("/lists", listRoutes);
 app.use("/cards", cardRoutes);
 app.use("/tags", tagRoutes);
-app.use('/auth', authRoutes);
 
 app.use(errorHandler);
 
