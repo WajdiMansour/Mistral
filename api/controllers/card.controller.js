@@ -8,24 +8,24 @@ class CardController extends BaseController {
     this.resourceName = 'Card';
   }
 
-  async getAll(req, res) {
+  getAll = async (req, res) => {
     const listId = parseInt(req.query.list_id);
     const whereClause = listId ? { list_id: listId } : {};
 
-    const cards = await Card.findAll({
+    const cards = await this.model.findAll({
       where: whereClause,
       include: req.query.include ?? "",
     });
     return res.json(cards);
   }
 
-  async create(req, res) {
-    const card = await Card.create(req.body);
+  create = async (req, res) => {
+    const card = await this.model.create(req.body);
     return res.status(StatusCodes.CREATED).json(card);
   }
 
-  async getById(req, res) {
-    const card = await Card.findByPk(req.params.id, {
+  getById = async (req, res) => {
+    const card = await this.model.findByPk(req.params.id, {
       include: req.query.include ?? "",
     });
     if (!card) {
@@ -34,16 +34,16 @@ class CardController extends BaseController {
     return res.json(card);
   }
 
-  async deleteById(req, res) {
-    const deletedCount = await Card.destroy({ where: { id: req.params.id } });
+  deleteById = async (req, res) => {
+    const deletedCount = await this.model.destroy({ where: { id: req.params.id } });
     if (deletedCount === 0) {
       return res.status(StatusCodes.NOT_FOUND).json({ error: "Card not found" });
     }
     res.status(StatusCodes.NO_CONTENT).end();
   }
 
-  async update(req, res) {
-    const [updatedCount, updatedCard] = await Card.update(req.body, {
+  update = async (req, res) => {
+    const [updatedCount, updatedCard] = await this.model.update(req.body, {
       where: { id: req.params.id },
       returning: true,
     });

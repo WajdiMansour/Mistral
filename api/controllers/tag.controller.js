@@ -7,14 +7,14 @@ class TagController extends BaseController {
         super(Tag);
         this.resourceName = 'Tag';
     }
-    async getAll(_req, res) {
-        const tags = await Tag.findAll();
+    getAll = async (_req, res) => {
+        const tags = await this.model.findAll();
         return res.json(tags);
     }
 
-    async create(req, res) {
+    create = async (req, res) => {
         try {
-            const tag = await Tag.create(req.body)
+            const tag = await this.model.create(req.body)
             return res.status(StatusCodes.CREATED).json(tag);
         } catch (error) {
             if (error.name === 'SequelizeUniqueConstraintError') {
@@ -26,24 +26,24 @@ class TagController extends BaseController {
         }
     }
 
-    async getById(req, res) {
-        const tag = await Tag.findByPk(req.params.id);
+    getById = async (req, res) => {
+        const tag = await this.model.findByPk(req.params.id);
         if (!tag) {
             return res.status(StatusCodes.NOT_FOUND).json({ error: "Tag not found" });
         }
         return res.json(tag);
     }
 
-    async deleteById(req, res) {
-        const deletedCount = await Tag.destroy({ where: { id: req.params.id } });
+    deleteById = async (req, res) => {
+        const deletedCount = await this.model.destroy({ where: { id: req.params.id } });
         if (deletedCount === 0) {
             return res.status(StatusCodes.NOT_FOUND).json({ error: 'Tag not found' });
         }
         res.status(StatusCodes.NO_CONTENT).end();
     }
 
-    async update(req, res) {
-        const [updatedCount, updatedTag] = await Tag.update(req.body, {
+    update = async (req, res) => {
+        const [updatedCount, updatedTag] = await this.model.update(req.body, {
             where: { id: req.params.id },
             returning: true
         });
@@ -54,9 +54,9 @@ class TagController extends BaseController {
         return res.json(updatedItem);
     }
 
-    async getCardsByTagId(req, res) {
+    getCardsByTagId = async (req, res) => {
         const tagId = req.params.id;
-        const result = await Tag.findByPk(tagId, {
+        const result = await this.model.findByPk(tagId, {
             include: "cards"
         });
         if (!result) {

@@ -11,7 +11,7 @@ class AuthController extends BaseController {
         this.resourceName = 'User';
     }
 
-    async register(req, res) {
+    register = async (req, res) => {
         const { username, password } = req.body;
         try {
             // https://www.cnil.fr/fr/securite-chiffrement-hachage-signature
@@ -38,7 +38,7 @@ class AuthController extends BaseController {
             // Exemple de composition de hash:
             // https://asecuritysite.com/public/bc.png
 
-            const user = await User.create({
+            const user = await this.model.create({
                 username,
                 // On stock uniquement la version hashé du mot de passe en base de donnée.
                 // JAMAIS le mot de passe en clair.
@@ -53,11 +53,11 @@ class AuthController extends BaseController {
         }
     }
 
-    async login(req, res) {
+    login = async (req, res) => {
         const { username, password } = req.body;
 
         try {
-            const user = await User.findOne({ where: { username } });
+            const user = await this.model.findOne({ where: { username } });
             if (!user) {
                 return res.status(StatusCodes.NOT_FOUND).json({
                     error: "User not found."

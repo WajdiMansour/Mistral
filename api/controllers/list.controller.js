@@ -8,7 +8,7 @@ class ListController extends BaseController {
     this.resourceName = 'List';
   }
 
-  async getAll(req, res) {
+  getAll = async (req, res) => {
     const includeOptions = [];
     const includes = req.query.include ? req.query.include.split(',') : [];
 
@@ -22,19 +22,19 @@ class ListController extends BaseController {
       includeOptions.push(includeCards);
     }
 
-    const lists = await List.findAll({
+    const lists = await this.model.findAll({
       include: includeOptions
     });
     res.status(StatusCodes.OK).json(lists);
   }
 
   async create(req, res) {
-    const list = await List.create(req.body);
+    const list = await this.model.create(req.body);
     res.status(StatusCodes.CREATED).json(list);
   }
 
-  async getById(req, res) {
-    const list = await List.findByPk(req.params.id, {
+  getById = async (req, res) => {
+    const list = await this.model.findByPk(req.params.id, {
       include: req.query.include ?? ""
     });
     if (!list) {
@@ -43,16 +43,16 @@ class ListController extends BaseController {
     res.status(StatusCodes.OK).json(list);
   }
 
-  async deleteById(req, res) {
-    const deletedCount = await List.destroy({ where: { id: req.params.id } });
+  deleteById = async (req, res) => {
+    const deletedCount = await this.model.destroy({ where: { id: req.params.id } });
     if (deletedCount === 0) {
       return res.status(StatusCodes.NOT_FOUND).json({ error: 'List not found' });
     }
     res.status(StatusCodes.NO_CONTENT).end();
   }
 
-  async update(req, res) {
-    const [updatedCount, updatedList] = await List.update(req.body, {
+  update = async (req, res) => {
+    const [updatedCount, updatedList] = await this.model.update(req.body, {
       where: { id: req.params.id },
       returning: true
     });
