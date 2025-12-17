@@ -62,50 +62,50 @@
   <div class="markdown-body">
     <Markdown md={card.content} />
   </div>
-  <!-- {#if authStore.user.role.name === "admin"} -->
-  <div
-    class={`flex gap-2 absolute right-2 items-center h-full ${hovered ? "opacity-100" : "opacity-0"}`}
-  >
-    <button
-      onclick={() => openModal(`edit-card-${card.id}`)}
-      class="bg-yellow-500 text-white h-[50px] px-2 py-1 rounded"
+  {#if authStore.user.role.name === "admin"}
+    <div
+      class={`flex gap-2 absolute right-2 items-center h-full ${hovered ? "opacity-100" : "opacity-0"}`}
     >
-      <Pen />
-    </button>
-    <ModalForm
-      title="Modifier la carte"
-      modalId={`edit-card-${card.id}`}
-      msg=""
-    >
-      <div class="flex flex-col gap-2">
-        <form onsubmit={editCard}>
-          <textarea class="textarea" name="text">{card.content}</textarea>
-          <div class="flex justify-center">
-            <button class="bg-blue-500 text-white px-2 py-1 rounded"
-              >Modifier</button
-            >
-          </div>
-        </form>
-        <form method="dialog">
-          <div class="flex justify-center">
-            <button class="bg-red-500 text-white px-2 py-1 rounded"
-              >Annuler</button
-            >
-          </div>
-        </form>
-      </div>
-    </ModalForm>
-    <button
-      onclick={() => openModal(`confirm-delete-card-${card.id}`)}
-      class="bg-red-500 text-white px-2 py-1 rounded h-[50px]"
-    >
-      <Trash2 />
-    </button>
-    <ModalConfirm
-      modalId={`confirm-delete-card-${card.id}`}
-      msg="Confirmez que vous souhaitez supprimer cette carte"
-      handleConfirm={handleDeleteCard}
-    />
-  </div>
-  <!-- {/if} -->
+      <button
+        onclick={() => openModal(`edit-card-${card.id}`)}
+        class="bg-yellow-500 text-white h-[50px] px-2 py-1 rounded"
+      >
+        <Pen />
+      </button>
+      <ModalForm
+        title="Modifier la carte"
+        modalId={`edit-card-${card.id}`}
+        msg=""
+      >
+        <div class="flex flex-col gap-2">
+          <form onsubmit={editCard}>
+            <textarea class="textarea" name="text">{card.content}</textarea>
+            <div class="flex justify-center">
+              <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                >Modifier</button
+              >
+            </div>
+          </form>
+          <form method="dialog">
+            <div class="flex justify-center">
+              <button class="bg-red-500 text-white px-2 py-1 rounded"
+                >Annuler</button
+              >
+            </div>
+          </form>
+        </div>
+      </ModalForm>
+      <button
+        onclick={() => openModal(`confirm-delete-card-${card.id}`)}
+        class="bg-red-500 text-white px-2 py-1 rounded h-[50px]"
+      >
+        <Trash2 />
+      </button>
+      <ModalConfirm
+        modalId={`confirm-delete-card-${card.id}`}
+        msg="Confirmez que vous souhaitez supprimer cette carte"
+        handleConfirm={handleDeleteCard}
+      />
+    </div>
+  {/if}
 </div>

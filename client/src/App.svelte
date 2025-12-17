@@ -77,38 +77,38 @@
 {#if isAuthenticated()}
   <section class="container mx-auto pr-8">
     <div class="flex justify-between mt-4">
-      <!-- {#if authStore.user.role.name === "admin"} -->
-      <button
-        onclick={() => openModal(`add-list`)}
-        class="bg-blue-500 text-white px-4 py-2 rounded">Add List</button
-      >
-      <ModalForm title="Ajouter une liste" modalId={`add-list`} msg="">
-        <div class="flex flex-col gap-2">
-          <form onsubmit={addList}>
-            <input
-              type="text"
-              name="text"
-              class="input mb-4"
-              placeholder="Nom de la liste"
-              required
-            />
+      {#if authStore.user.role.name === "admin"}
+        <button
+          onclick={() => openModal(`add-list`)}
+          class="bg-blue-500 text-white px-4 py-2 rounded">Add List</button
+        >
+        <ModalForm title="Ajouter une liste" modalId={`add-list`} msg="">
+          <div class="flex flex-col gap-2">
+            <form onsubmit={addList}>
+              <input
+                type="text"
+                name="text"
+                class="input mb-4"
+                placeholder="Nom de la liste"
+                required
+              />
 
-            <div class="flex justify-center">
-              <button class="bg-blue-500 text-white px-2 py-1 rounded"
-                >Ajouter</button
-              >
-            </div>
-          </form>
-          <form method="dialog">
-            <div class="flex justify-center">
-              <button class="bg-red-500 text-white px-2 py-1 rounded"
-                >Annuler</button
-              >
-            </div>
-          </form>
-        </div>
-      </ModalForm>
-      <!-- {/if} -->
+              <div class="flex justify-center">
+                <button class="bg-blue-500 text-white px-2 py-1 rounded"
+                  >Ajouter</button
+                >
+              </div>
+            </form>
+            <form method="dialog">
+              <div class="flex justify-center">
+                <button class="bg-red-500 text-white px-2 py-1 rounded"
+                  >Annuler</button
+                >
+              </div>
+            </form>
+          </div>
+        </ModalForm>
+      {/if}
     </div>
     <div
       use:dndzone={{ items: lists, type: "list" }}
