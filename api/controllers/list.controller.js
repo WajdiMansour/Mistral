@@ -28,7 +28,7 @@ class ListController extends BaseController {
     res.status(StatusCodes.OK).json(lists);
   }
 
-  async create(req, res) {
+  create = async (req, res) => {
     const list = await this.model.create(req.body);
     res.status(StatusCodes.CREATED).json(list);
   }
