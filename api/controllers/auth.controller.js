@@ -1,9 +1,10 @@
-import { StatusCodes } from "http-status-codes";
-import { User } from '../models/user.model.js'
 import argon2 from "argon2";
-import bcrypt from "bcrypt"
-import { BaseController } from './base.controller.js';
+import bcrypt from "bcrypt";
+import { StatusCodes } from "http-status-codes";
 import jwt from "jsonwebtoken";
+import { User } from '../models/user.model.js';
+import { Role } from '../models/role.model.js';
+import { BaseController } from './base.controller.js';
 
 class AuthController extends BaseController {
     constructor() {
@@ -38,11 +39,20 @@ class AuthController extends BaseController {
             // Exemple de composition de hash:
             // https://asecuritysite.com/public/bc.png
 
+            const userRole = await Role.findOne({ where: { name: "user" } });
+
+            if (!userRole) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+                    error: "Internal Server Error"
+                })
+            }
+
             const user = await this.model.create({
                 username,
                 // On stock uniquement la version hashé du mot de passe en base de donnée.
                 // JAMAIS le mot de passe en clair.
-                password: hash
+                password: hash,
+                role_id: userRole.id
             });
 
             res.status(StatusCodes.CREATED).json(user)
@@ -84,6 +94,35 @@ class AuthController extends BaseController {
             res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
                 error: "Internal server error"
             })
+        }
+    }
+
+    getLoggedUserInfos = async (req, res) => {
+        // Récupéré du JWT l'id de l'utilisateur
+        const { user_id } = req.user;
+
+        try {
+            // Grâce à son ID, on récupère l'utilisateur complet
+            const user = await this.model.findByPk(user_id, {
+                // Uniquement, son ID et son Username, car on ne veux pas du mot de passe
+                attributes: ["id", "username"],
+                include: {
+                    model: Role,
+                    as: "role"
+                }
+            });
+
+            // Si on ne trouve pas de user associé à l'id
+            if (!user) {
+                // On renvoit une 404
+                return res.status(StatusCodes.NOT_FOUND).json({ error: "User not found." });
+            }
+
+            // Si tout se passe bien, on renvois l'objet user au front.
+            res.status(StatusCodes.OK).json(user);
+        } catch {
+            // Si jamais il y a une exception, une erreur inattendue, alors on renvoit une 500
+            res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: "Internal Server Error" });
         }
     }
 }

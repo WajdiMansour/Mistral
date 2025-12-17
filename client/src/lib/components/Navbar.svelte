@@ -17,11 +17,9 @@
     const password = formData.get("password");
 
     try {
-      const { token } = await loginUser({ username, password });
+      const { token, user } = await loginUser({ username, password });
 
-      // setAuth(user, token);
-
-      setAuth(username, token);
+      setAuth(user, token);
 
       const modal = document.getElementById(`login`);
       modal.close(); // Close the modal after adding the list
@@ -65,7 +63,7 @@
         </li>
       {:else}
         <li>
-          Hello, {authStore.user || "undefined"} !
+          Hello, {authStore.user.username || "undefined"} !
           <button onclick={clearAuth}>Déconnexion</button>
         </li>
       {/if}

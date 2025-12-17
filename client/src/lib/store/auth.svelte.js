@@ -2,7 +2,7 @@ export const authStore = $state({ user: null, token: null });
 
 export const setAuth = (user, token) => {
   localStorage.setItem("token", token);
-  localStorage.setItem("user", user)
+  localStorage.setItem("user", JSON.stringify(user))
   authStore.user = user;
   authStore.token = token;
 };
@@ -16,8 +16,8 @@ export const clearAuth = () => {
 
 export const getAuth = () => {
   const token = localStorage.getItem("token");
-  // const user = JSON.parse(localStorage.getItem("user"));
-  const user = localStorage.getItem("user");
+  const user = JSON.parse(localStorage.getItem("user"));
+  // const user = localStorage.getItem("user");
 
   if (token && user) {
     authStore.user = user;

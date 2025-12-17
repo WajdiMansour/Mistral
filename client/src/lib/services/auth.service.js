@@ -6,15 +6,16 @@ export const registerUser = async (user) => {
 
 export const loginUser = async (credentials) => {
   const { token } = await api("/auth/login", "POST", credentials);
-  // const user = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
-  //   method: "GET",
-  //   headers: {
-  //     Authorization: `Bearer ${token}`,
-  //   },
-  // }).then((res) => res.json());
-  // return { token, user };
 
-  return { token };
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const user = await response.json();
+
+  return { token, user };
 };
 
 export const getUser = async () => {

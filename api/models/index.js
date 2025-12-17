@@ -3,8 +3,24 @@ import { Card } from "./card.model.js";
 import { List } from "./list.model.js";
 import { Tag } from "./tag.model.js";
 import { User } from "./user.model.js";
+import { Role } from "./role.model.js";
 import { sequelize } from "./sequelize.client.js";
 
+
+// User <--> Role (Many-to-One)
+// Un utilisateur peux avoir un seul role
+// Un role peux etre appliqué sur plusieurs utilisateurs
+User.belongsTo(Role, {
+  as: "role",
+  foreignKey: {
+    name: "role_id",
+    allowNull: false
+  }
+})
+Role.hasMany(User, {
+  as: "users",
+  foreignKey: "role_id"
+})
 
 // List <--> Card (One-to-Many)
 List.hasMany(Card, {
@@ -35,4 +51,4 @@ Tag.belongsToMany(Card, {
 
 
 // Exporter nos modèles
-export { Card, List, Tag, User, sequelize };
+export { Card, List, Tag, User, Role, sequelize };
